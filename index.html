@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UniRate for JavaScript: currency exchange rates in Node, Deno, Bun and the browser</title>
+<meta name="description" content="JavaScript and TypeScript packages for the UniRate currency exchange rate API: the unirate-api npm client, @unirate/core on JSR, and zero-dependency integrations for React, Vue, Svelte, Next.js, Express and more.">
+<link rel="canonical" href="https://unirate.js.org/">
+<style>
+body{font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:860px;margin:0 auto;padding:2rem 1.2rem;color:#1c2028}
+h1{font-size:1.9rem;margin-bottom:.3rem}h2{margin-top:2.2rem;border-bottom:1px solid #e4e7ec;padding-bottom:.3rem}
+pre,code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace;background:#f4f6f9;border-radius:4px}pre{padding:.8rem 1rem;overflow-x:auto}code{padding:.05rem .3rem}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:.3rem .5rem;border-bottom:1px solid #eef0f3}a{color:#1a5fd0}
+footer{margin-top:3rem;color:#666;font-size:14px}
+</style>
+</head>
+<body>
+<h1>UniRate for JavaScript</h1>
+<p>TypeScript-first packages for the <a href="https://unirateapi.com">UniRate currency exchange rate API</a>: live exchange rates and conversion for 170+ currencies, the supported-currency list and EU VAT rates on the free plan, plus historical rates and time series on paid plans. All packages ship their own type definitions, and the framework integrations have zero runtime dependencies.</p>
+
+<h2>Install the client</h2>
+<pre>npm install unirate-api</pre>
+<pre>import { UnirateClient } from 'unirate-api';
+
+const client = new UnirateClient(process.env.UNIRATE_API_KEY);
+
+const rate = await client.getRate('USD', 'EUR');        // 1 USD in EUR
+const amount = await client.convert('EUR', 100, 'USD'); // 100 USD in EUR (target currency comes first)
+const codes = await client.getSupportedCurrencies();    // ['USD', 'EUR', ...]</pre>
+<p>Get a free key at <a href="https://unirateapi.com/register">unirateapi.com/register</a>. Source: <a href="https://github.com/UniRate-API/unirate-api-nodejs">UniRate-API/unirate-api-nodejs</a>.</p>
+
+<h2>Deno, Bun and edge runtimes</h2>
+<p><a href="https://jsr.io/@unirate/core"><code>@unirate/core</code></a> on JSR uses only <code>fetch</code>, so it runs on Deno, Bun, Node 18+, Cloudflare Workers and other edge runtimes.</p>
+<pre>deno add jsr:@unirate/core
+# or, in Node / Bun
+npx jsr add @unirate/core</pre>
+<pre>import { UnirateClient } from "@unirate/core";</pre>
+
+<h2>Without a package</h2>
+<pre>const url = new URL("https://api.unirateapi.com/api/convert");
+url.search = new URLSearchParams({ api_key: KEY, from: "USD", to: "EUR", amount: "100" });
+const res = await fetch(url, { headers: { Accept: "application/json" } });
+const { result } = await res.json();</pre>
+<p>Always send <code>Accept: application/json</code>. Endpoints and error codes are in the <a href="https://unirateapi.com/apidocs/">API docs</a> and the <a href="https://github.com/UniRate-API/openapi">OpenAPI 3.1 spec</a>.</p>
+
+<h2>React example</h2>
+<pre>import { UniRateProvider, useExchangeRate, Currency } from "@unirate/react";
+
+function Cart() {
+  const { data: rate, isLoading } = useExchangeRate("USD", "EUR");
+  if (isLoading) return &lt;p&gt;Loading…&lt;/p&gt;;
+  return &lt;p&gt;1 USD = {rate} EUR. Total: &lt;Currency amount={42.99} from="USD" to="EUR" /&gt;&lt;/p&gt;;
+}
+
+export default function App() {
+  return &lt;UniRateProvider apiKey={key}&gt;&lt;Cart /&gt;&lt;/UniRateProvider&gt;;
+}</pre>
+<p>In production apps keep the API key on the server: the Next.js, Nuxt, SvelteKit, Remix, Express, Fastify and Hono packages include a server-side proxy route for that.</p>
+
+<h2>Framework and tool packages</h2>
+<table>
+<tr><th>Framework / tool</th><th>npm package</th></tr>
+<tr><td>React</td><td><a href="https://www.npmjs.com/package/@unirate/react"><code>@unirate/react</code></a></td></tr>
+<tr><td>Preact</td><td><a href="https://www.npmjs.com/package/@unirate/preact"><code>@unirate/preact</code></a></td></tr>
+<tr><td>Vue 3</td><td><a href="https://www.npmjs.com/package/@unirate/vue"><code>@unirate/vue</code></a></td></tr>
+<tr><td>Nuxt</td><td><a href="https://www.npmjs.com/package/@unirate/nuxt"><code>@unirate/nuxt</code></a></td></tr>
+<tr><td>Svelte</td><td><a href="https://www.npmjs.com/package/@unirate/svelte"><code>@unirate/svelte</code></a></td></tr>
+<tr><td>SvelteKit</td><td><a href="https://www.npmjs.com/package/@unirate/sveltekit"><code>@unirate/sveltekit</code></a></td></tr>
+<tr><td>Next.js (App Router)</td><td><a href="https://www.npmjs.com/package/@unirate/next"><code>@unirate/next</code></a></td></tr>
+<tr><td>Remix / React Router 7</td><td><a href="https://www.npmjs.com/package/@unirate/remix"><code>@unirate/remix</code></a></td></tr>
+<tr><td>Angular</td><td><a href="https://www.npmjs.com/package/@unirate/angular"><code>@unirate/angular</code></a></td></tr>
+<tr><td>SolidJS</td><td><a href="https://www.npmjs.com/package/@unirate/solid"><code>@unirate/solid</code></a></td></tr>
+<tr><td>Qwik</td><td><a href="https://www.npmjs.com/package/@unirate/qwik"><code>@unirate/qwik</code></a></td></tr>
+<tr><td>Astro</td><td><a href="https://www.npmjs.com/package/@unirate/astro"><code>@unirate/astro</code></a></td></tr>
+<tr><td>Express 4/5</td><td><a href="https://www.npmjs.com/package/@unirate/express"><code>@unirate/express</code></a></td></tr>
+<tr><td>Fastify</td><td><a href="https://www.npmjs.com/package/@unirate/fastify"><code>@unirate/fastify</code></a></td></tr>
+<tr><td>Hono</td><td><a href="https://www.npmjs.com/package/@unirate/hono"><code>@unirate/hono</code></a></td></tr>
+<tr><td>Koa</td><td><a href="https://www.npmjs.com/package/@unirate/koa"><code>@unirate/koa</code></a></td></tr>
+<tr><td>NestJS</td><td><a href="https://www.npmjs.com/package/@unirate/nestjs"><code>@unirate/nestjs</code></a></td></tr>
+<tr><td>tRPC v11</td><td><a href="https://www.npmjs.com/package/trpc-unirate"><code>trpc-unirate</code></a></td></tr>
+<tr><td>Vite</td><td><a href="https://www.npmjs.com/package/vite-plugin-unirate"><code>vite-plugin-unirate</code></a></td></tr>
+<tr><td>Eleventy</td><td><a href="https://www.npmjs.com/package/@unirate/eleventy"><code>@unirate/eleventy</code></a></td></tr>
+<tr><td>Docusaurus</td><td><a href="https://www.npmjs.com/package/docusaurus-plugin-unirate"><code>docusaurus-plugin-unirate</code></a></td></tr>
+<tr><td>Gatsby</td><td><a href="https://www.npmjs.com/package/gatsby-source-unirate"><code>gatsby-source-unirate</code></a></td></tr>
+<tr><td>Node-RED</td><td><a href="https://www.npmjs.com/package/node-red-contrib-unirate"><code>node-red-contrib-unirate</code></a></td></tr>
+<tr><td>n8n</td><td><a href="https://www.npmjs.com/package/n8n-nodes-unirate"><code>n8n-nodes-unirate</code></a></td></tr>
+<tr><td>Vercel AI SDK</td><td><a href="https://www.npmjs.com/package/@unirate/ai-sdk"><code>@unirate/ai-sdk</code></a></td></tr>
+<tr><td>LangChain.js</td><td><a href="https://www.npmjs.com/package/@unirate/langchain-js"><code>@unirate/langchain-js</code></a></td></tr>
+<tr><td>MCP server</td><td><a href="https://www.npmjs.com/package/@unirate/mcp"><code>@unirate/mcp</code></a></td></tr>
+</table>
+
+<h2>Key safety</h2>
+<ul>
+<li>Do not ship the API key in browser bundles for public sites; use a server route or edge function.</li>
+<li>Cache rates for a few minutes. They do not change every second, and caching keeps you well inside the rate limit.</li>
+<li>Historical and time-series calls return <code>403</code> on a free key; check for it if your app offers date pickers.</li>
+</ul>
+
+<footer>Maintained by the UniRate team · <a href="https://unirateapi.com">unirateapi.com</a> · <a href="https://unirate-api.github.io/">SDKs for other languages</a> · <a href="https://github.com/UniRate-API/unirate">source of this page</a></footer>
+</body>
+</html>
